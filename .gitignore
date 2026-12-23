@@ -1,0 +1,6 @@
+__pycache__/
+myvenv/
+.venv/
+.env
+*.pyc
+node_modules/
