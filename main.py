@@ -7,9 +7,9 @@ def greet():
     return "welcome to my world"
 
 products=[
-    product(1,"phone","budget phone",10,2),
-    product(2,"laptop","gaming laptop",999,1),
-    product(3,"buds","noise cancellation",15,7)
+    product(id=1,name="phone",description="budget phone",price=10,quantity=2),
+    product(id=2,name="laptop",description="gaming laptop",price=999,quantity=1),
+    product(id=3,name="buds",description="noise cancellation",price=15,quantity=7)
     
     
 
@@ -18,3 +18,16 @@ products=[
 @app.get("/products")
 def get_all_products():
     return products
+
+@app.get("/product/{id}")
+def get_product_by_id(id:int):
+    for product in products:
+        if product.id==id:
+
+            return product
+    return "product not found"
+
+@app.post("/product")
+def add_product(product:product):
+    products.append(product)
+    return product
