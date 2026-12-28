@@ -23,7 +23,6 @@ def get_all_products():
 def get_product_by_id(id:int):
     for product in products:
         if product.id==id:
-
             return product
     return "product not found"
 
@@ -31,3 +30,20 @@ def get_product_by_id(id:int):
 def add_product(product:product):
     products.append(product)
     return product
+
+@app.put("/product")
+def update_product(id:int, product:product):
+    for i in range(len(products)):
+        if products[i].id==id:
+            products[i]=product
+            return "product added sucessfully"
+    return "no product found"
+
+
+@app.delete("/product")
+def delet_product(id:int):
+    for i in range(len(products)):
+        if products[i].id==id:
+            products.pop(i)
+            return "product deleted sucessfully"
+    return "no product found"
