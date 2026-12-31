@@ -1,6 +1,15 @@
-from fastapi import FastAPI
+from fastapi import FastAPI,Depends
+import database_model
+from database import engine,session
 from models import product
-app=FastAPI()
+from sqlalchemy.orm import Session
+
+app = FastAPI()
+
+database_model.Base.metadata.create_all(bind=engine)
+
+print(database_model.Base.metadata.tables.keys())
+
 
 @app.get("/")
 def greet():
@@ -11,19 +20,44 @@ products=[
     product(id=2,name="laptop",description="gaming laptop",price=999,quantity=1),
     product(id=3,name="buds",description="noise cancellation",price=15,quantity=7)
     
-    
-
 ]
 
+def get_db():
+    db=session()
+    yield db
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+def init_db():
+    db=session()
+    count=db.query(database_model.Product).count()
+
+    if count == 0:
+      
+      for product in products:
+
+        db.add(database_model.Product(**product.model_dump()))
+      db.commit()
+      db.close()
+init_db()
+
 @app.get("/products")
-def get_all_products():
-    return products
+def get_all_products(db:Session=Depends(get_db)):
+    #db=session()
+    #db.query()
+    db_prodcuts=db.query(database_model.Product).all()
+    return db_prodcuts
 
 @app.get("/product/{id}")
-def get_product_by_id(id:int):
-    for product in products:
-        if product.id==id:
-            return product
+def get_product_by_id(id:int,db:Session=Depends(get_db)):
+    db_product=db.query(database_model.Product).filter(database_model.Product.id==id).first()
+       #if product.id==id:
+        #   return product
+    if db_product:
+        return db_product
     return "product not found"
 
 @app.post("/product")

@@ -1,4 +1,4 @@
-from pydantic import BaseModel, BaseModel
+from pydantic import BaseModel
 class product(BaseModel):
     id:int
     name:str
